@@ -18,5 +18,5 @@ export const EVChargingFacility: Question = {
 3. Rental of electric vehicle charging; or
 4. Subscription for use of electric vehicle charging facility
 
-The allowable deduction is effective for the Year of Assessment 2024 and 2028.`
+The allowable deduction is effective for the Year of Assessment 2024 and 2027.`
 };

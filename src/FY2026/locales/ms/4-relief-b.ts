@@ -223,7 +223,7 @@ Perbelanjaan memadai dibuktikan dengan resit yang dikeluarkan oleh penyedia kurs
 3. Sewaan alat pengecasan kenderaan elektrik; atau
 4. Yuran langganan kemudahan pengecasan kenderaan elektrik.
 
-Potongan dibenarkan bagi Tahun Taksiran 2024 hingga 2028.`,
+Potongan dibenarkan bagi Tahun Taksiran 2024 hingga 2027.`,
     [RELIEF_IDS.RESIDENTAL_INTEREST_500000]: RESIDENTIAL_INTEREST_NOTES_MS,
     [RELIEF_IDS.RESIDENTAL_INTEREST_750000]: RESIDENTIAL_INTEREST_NOTES_MS,
   },
