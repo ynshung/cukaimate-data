@@ -2,7 +2,7 @@
 import fs from 'fs-extra';
 import path from 'path';
 import crypto from 'crypto';
-import { years } from '../index';
+import { announcements, years } from '../index';
 
 const BUILD_DIR = path.join(__dirname, '../build');
 
@@ -115,6 +115,7 @@ async function build() {
   const indexData = {
     availableYears: availableYears.sort((a, b) => b - a), // Descending
     years: indexMetadata,
+    announcements,
     generatedAt: new Date().toISOString(),
   };
 
