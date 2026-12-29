@@ -1,8 +1,8 @@
 import { announcements } from "@/announcements";
+import { FY2025 } from "@/FY2025";
+import { FY2025MsBundle } from "@/FY2025/locales/ms";
 import { FY2026 } from "@/FY2026";
 import { FY2026MsBundle } from "@/FY2026/locales/ms";
-import { FY2025 } from "./src/FY2025";
-import { FY2025MsBundle } from "./src/FY2025/locales/ms";
 import { TranslationLocale, YearLocaleBundle } from "@/types/locale";
 
 export const years = {
