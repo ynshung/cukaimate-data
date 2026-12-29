@@ -418,12 +418,10 @@ async function build() {
   const sortedAvailableYears = availableYears.sort((a, b) => b - a);
   const generatedAt = new Date().toISOString();
 
-  // Create global v1 index.json (strip i18n from announcements for <=1.1.0 compatibility)
-  const v1Announcements = announcements.map(({ i18n, ...rest }) => rest);
+  // Create global v1 index.json (frozen v1 schema for <=1.1.0 compatibility)
   const indexData = {
     availableYears: sortedAvailableYears, // Descending
     years: indexMetadata,
-    announcements: v1Announcements,
     generatedAt,
   };
 
