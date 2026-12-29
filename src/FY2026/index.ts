@@ -11,8 +11,8 @@ import { Calculations2026 } from "./calculations";
 export const FY2026: FinancialYear = {
   type: "BE",
   year: 2026,
-  startDate: new Date("2027-01-01"),
-  endDate: new Date("2027-12-31"),
+  startDate: new Date("2026-01-01"),
+  endDate: new Date("2026-12-31"),
   startFilingDate: new Date("2027-03-01"),
   endFilingDate: new Date("2027-04-30"),
   sections: [
