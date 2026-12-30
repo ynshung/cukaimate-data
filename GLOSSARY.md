@@ -2,7 +2,8 @@
 
 Shared domain terms used across code, tests, and architecture reviews in `cukaimate-data`.
 
-- **Catalog**: The complete input dataset for CukaiMate: all configured **Financial Years**, their **Locale Bundles**, and **Announcements**.
+- **Catalog**: The complete input dataset for CukaiMate (`index.ts`): a literal-keyed registry of **Year Entries** and **Announcements**.
+- **Year Entry**: A unified per-year catalog record pairing a canonical **Financial Year** schema with its **Locale Bundles** (`{ financialYear, locales }`), making orphan locale entries unrepresentable.
 - **Financial Year**: The canonical English Form BE tax schema for a single assessment year (sections, questions, visibility conditions, limits, filing dates, and calculations).
 - **Locale Bundle**: A non-English translation package for one Financial Year, pairing a **Locale Overlay** (translated section titles, question copy, tips, and select option labels) with translated explanatory **Notes**.
 - **Announcement**: An in-app notice surfaced on the CukaiMate Home screen, optionally bounded by an active date window and carrying per-locale `i18n` copy.

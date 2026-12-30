@@ -2,11 +2,22 @@ export const PERSONAL_IDS = {
   SECTION: "personal",
   CURRENT_STATUS: "current-status",
   ASSESSMENT_TYPE: "assessment-type",
-  CHILDREN: "children",
   TAX_BORNE_EMPLOYER: "tax-borne-employer",
   ACCOUNT_OUTSIDE_MALAYSIA: "account-outside-malaysia",
   DISPOSAL_PROPERTY: "disposal-property",
-};
+} as const;
+
+export const CURRENT_STATUS_OPTIONS = {
+  SINGLE: "single",
+  MARRIED: "married",
+  DIVORCED_WIDOWED: "divorced-widowed",
+} as const;
+
+export const ASSESSMENT_TYPE_OPTIONS = {
+  JOINT: "joint",
+  SEPARATE: "separate",
+  SELF_SPOUSE_NO_INCOME: "self-spouse-no-income",
+} as const;
 
 export const INCOME_IDS = {
   SECTION: "income",
@@ -17,7 +28,7 @@ export const INCOME_IDS = {
   OTHER_INCOME: "other-income",
   NON_MALAYSIA_INCOME: "non-malaysia-income",
   SPOUSE_INCOME: "spouse-income",
-};
+} as const;
 
 export const DONATIONS_IDS = {
   SECTION: "donations",
@@ -35,7 +46,7 @@ export const DONATIONS_IDS = {
   F2_SPORTS_ACTIVITIES: "sports-activities",
   F2_NATIONAL_INTEREST_PROJECTS: "national-interest-projects",
   F2_WAKAF_OR_ENDOWMENT: "wakaf-or-endowment",
-};
+} as const;
 
 export const RELIEF_IDS = {
   SECTION: "relief",
@@ -113,7 +124,7 @@ export const RELIEF_IDS = {
   RESIDENTIAL_INTEREST: "residential-interest",
   RESIDENTIAL_INTEREST_500000: "residential-interest-500000",
   RESIDENTIAL_INTEREST_750000: "residential-interest-750000",
-};
+} as const;
 
 export const REBATE_IDS = {
   SECTION: "rebate",
@@ -126,17 +137,37 @@ export const REBATE_IDS = {
   // Other
   ZAKAT_FITRAH: "zakat-fitrah",
   DEPARTURE_LEVY: "departure-levy",
-};
+} as const;
 
 export const OTHER_IDS = {
   SECTION: "other-deductions-relief",
   SECTION_110: "section-110-tax-deduction",
   SECTION_132_133: "section-132-133-tax-relief",
-};
+} as const;
 
 export const PAID_IDS = {
   SECTION: "tax-paid",
   MTD: "monthly-tax-deductions-mtd",
   SECTION_107D: "section-107d",
   SELF_INSTALMENTS: "self-instalments",
-};
+} as const;
+
+export const GlobalCalculations = {
+  AGGREGATE_INCOME: "aggregate-income",
+  TOTAL_RELIEF: "total-relief",
+  TOTAL_DEDUCTIBLE: "total-deductible",
+  CHARGEABLE_INCOME: "chargeable-income",
+
+  TAX_ON_FIRST: "tax-on-first",
+  TAX_ON_RATE: "tax-on-rate",
+  TAX_RATE: "tax-rate",
+  TAX_RATE_BALANCE: "tax-rate-balance",
+  TOTAL_TAX: "total-tax",
+
+  TOTAL_REBATE: "total-rebate",
+  TAX_CHARGED: "tax-charged",
+  TOTAL_DEDUCTIONS: "total-deductions",
+  TAX_PAYABLE: "tax-payable",
+  BALANCE_TAX: "balance-tax",
+  PAYMENT_MADE: "payment-made",
+} as const;

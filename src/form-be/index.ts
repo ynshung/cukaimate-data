@@ -21,7 +21,10 @@ export {
 } from "./delta";
 export type { InsertPosition } from "./delta";
 export {
+  ASSESSMENT_TYPE_OPTIONS,
+  CURRENT_STATUS_OPTIONS,
   DONATIONS_IDS,
+  GlobalCalculations,
   INCOME_IDS,
   OTHER_IDS,
   PAID_IDS,
@@ -43,7 +46,7 @@ export interface FormBeYearDraft {
   startFilingDate: Date;
   endFilingDate: Date;
   sections: FormBeSection[];
-  calculations: Map<string, Calculation>;
+  calculations: Record<string, Calculation>;
 }
 
 export interface FormBeYearPackage {

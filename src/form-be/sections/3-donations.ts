@@ -1,5 +1,4 @@
-import { GlobalCalculations } from "@/constants/calculations";
-import { DONATIONS_IDS } from "../ids";
+import { DONATIONS_IDS, GlobalCalculations } from "../ids";
 import { FormBeQuestion, FormBeSection } from "../schema";
 
 const HasDonations: FormBeQuestion = {

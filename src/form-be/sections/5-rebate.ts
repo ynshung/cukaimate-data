@@ -1,5 +1,10 @@
-import { GlobalCalculations } from "@/constants/calculations";
-import { PERSONAL_IDS, REBATE_IDS } from "../ids";
+import {
+  ASSESSMENT_TYPE_OPTIONS,
+  CURRENT_STATUS_OPTIONS,
+  GlobalCalculations,
+  PERSONAL_IDS,
+  REBATE_IDS,
+} from "../ids";
 import { FormBeQuestion, FormBeSection } from "../schema";
 
 const SelfRebate: FormBeQuestion = {
@@ -39,13 +44,13 @@ const SpouseRebate: FormBeQuestion = {
       {
         type: "string",
         dependsOn: PERSONAL_IDS.ASSESSMENT_TYPE,
-        value: "separate",
+        value: ASSESSMENT_TYPE_OPTIONS.SEPARATE,
         operator: "neq",
       },
       {
         type: "string",
         dependsOn: PERSONAL_IDS.CURRENT_STATUS,
-        value: "married",
+        value: CURRENT_STATUS_OPTIONS.MARRIED,
         operator: "eq",
       },
     ],

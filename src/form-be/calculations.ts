@@ -1,7 +1,7 @@
-import { GlobalCalculations } from "@/constants/calculations";
 import { Calculation, Minus, Sum, TieredTax } from "@/types/calculation";
 import {
   DONATIONS_IDS,
+  GlobalCalculations,
   INCOME_IDS,
   OTHER_IDS,
   PAID_IDS,
@@ -28,7 +28,6 @@ const TotalRelief: Minus = {
 
 const TotalDeductible: Sum = {
   type: "sum",
-  id: GlobalCalculations.TOTAL_DEDUCTIBLE,
   idList: [RELIEF_IDS.SECTION, DONATIONS_IDS.SECTION],
 };
 
@@ -122,22 +121,22 @@ const BalanceTax: Minus = {
   allowNegative: true,
 };
 
-export function createCalculations(): Map<string, Calculation> {
-  return new Map<string, Calculation>([
-    [GlobalCalculations.AGGREGATE_INCOME, AggregateIncome],
-    [GlobalCalculations.TOTAL_RELIEF, TotalRelief],
-    [GlobalCalculations.TOTAL_DEDUCTIBLE, TotalDeductible],
-    [GlobalCalculations.CHARGEABLE_INCOME, ChargeableIncome],
-    [GlobalCalculations.TAX_ON_FIRST, TaxOnFirst],
-    [GlobalCalculations.TAX_ON_RATE, TaxOnRate],
-    [GlobalCalculations.TAX_RATE, TaxRate],
-    [GlobalCalculations.TAX_RATE_BALANCE, TaxRateBalance],
-    [GlobalCalculations.TOTAL_TAX, TotalTax],
-    [GlobalCalculations.TOTAL_REBATE, TotalRebate],
-    [GlobalCalculations.TAX_CHARGED, TaxCharged],
-    [GlobalCalculations.TOTAL_DEDUCTIONS, TotalDeductions],
-    [GlobalCalculations.TAX_PAYABLE, TaxPayable],
-    [GlobalCalculations.PAYMENT_MADE, PaymentMade],
-    [GlobalCalculations.BALANCE_TAX, BalanceTax],
-  ]);
+export function createCalculations(): Record<string, Calculation> {
+  return {
+    [GlobalCalculations.AGGREGATE_INCOME]: AggregateIncome,
+    [GlobalCalculations.TOTAL_RELIEF]: TotalRelief,
+    [GlobalCalculations.TOTAL_DEDUCTIBLE]: TotalDeductible,
+    [GlobalCalculations.CHARGEABLE_INCOME]: ChargeableIncome,
+    [GlobalCalculations.TAX_ON_FIRST]: TaxOnFirst,
+    [GlobalCalculations.TAX_ON_RATE]: TaxOnRate,
+    [GlobalCalculations.TAX_RATE]: TaxRate,
+    [GlobalCalculations.TAX_RATE_BALANCE]: TaxRateBalance,
+    [GlobalCalculations.TOTAL_TAX]: TotalTax,
+    [GlobalCalculations.TOTAL_REBATE]: TotalRebate,
+    [GlobalCalculations.TAX_CHARGED]: TaxCharged,
+    [GlobalCalculations.TOTAL_DEDUCTIONS]: TotalDeductions,
+    [GlobalCalculations.TAX_PAYABLE]: TaxPayable,
+    [GlobalCalculations.PAYMENT_MADE]: PaymentMade,
+    [GlobalCalculations.BALANCE_TAX]: BalanceTax,
+  };
 }

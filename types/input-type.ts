@@ -37,13 +37,4 @@ type BooleanInput = {
   valueIfTrue?: number;
 };
 
-type CustomComponent = {
-  type: "custom-component";
-  component: string;
-};
-
-export type InputType =
-  | SelectInput
-  | NumberInput
-  | BooleanInput
-  | CustomComponent;
+export type InputType = SelectInput | NumberInput | BooleanInput;

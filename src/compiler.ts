@@ -16,12 +16,13 @@ import { VisibilityCondition } from "@/types/visibility-condition";
 
 const TRANSLATION_LOCALE_SET = new Set<string>(TRANSLATION_LOCALES);
 
+export interface CatalogYearEntry {
+  financialYear: FinancialYear;
+  locales: Partial<Record<TranslationLocale, YearLocaleBundle>>;
+}
+
 export interface CatalogInput {
-  years: Record<number, FinancialYear | undefined>;
-  yearLocales: Record<
-    number,
-    Partial<Record<TranslationLocale, YearLocaleBundle>> | undefined
-  >;
+  years: Record<number, CatalogYearEntry | undefined>;
   announcements: Announcement[];
 }
 
@@ -32,7 +33,6 @@ export interface CompileOptions {
 export type ValidationErrorCode =
   | "YEAR_KEY_MISMATCH"
   | "INVALID_YEAR_DATES"
-  | "ORPHAN_YEAR_LOCALE"
   | "DUPLICATE_ID"
   | "BLANK_FIELD"
   | "DANGLING_REFERENCE"
@@ -122,8 +122,10 @@ function isValidDate(value: Date): boolean {
   return value instanceof Date && !Number.isNaN(value.getTime());
 }
 
-function isValidIsoTimestamp(value: string): boolean {
-  return !isBlank(value) && !Number.isNaN(Date.parse(value));
+function parseIsoTimestamp(value: string): number | null {
+  if (isBlank(value)) return null;
+  const parsed = Date.parse(value);
+  return Number.isNaN(parsed) ? null : parsed;
 }
 
 function sortByKeyAscii<T>(entries: [string, T][]): [string, T][] {
@@ -310,7 +312,7 @@ function collectAndValidateCanonicalYear(
 
   walk(data.sections);
 
-  for (const calcId of data.calculations.keys()) {
+  for (const calcId of Object.keys(data.calculations)) {
     if (registerId(calcId, "calculation")) {
       calculationIds.add(calcId);
     }
@@ -353,18 +355,18 @@ function validateReferencesAndCycles(
   };
 
   const checkLimit = (owner: string, limit?: Limit) => {
-    if (!limit) return;
-    if (limit.type === "item-limit") {
-      if (!allIds.has(limit.id)) {
-        pushError(
-          errors,
-          "DANGLING_REFERENCE",
-          scope,
-          `${owner} references unknown limit id "${limit.id}"`
-        );
-      }
-    } else if (limit.type === "calculation-limit") {
+    if (!limit || limit.type === "fixed-limit") return;
+    if (limit.type === "calculation-limit") {
       checkCalculation(owner, limit.calculation);
+      return;
+    }
+    if (!allIds.has(limit.id)) {
+      pushError(
+        errors,
+        "DANGLING_REFERENCE",
+        scope,
+        `${owner} references unknown limit id "${limit.id}"`
+      );
     }
   };
 
@@ -421,7 +423,7 @@ function validateReferencesAndCycles(
 
   walkRefs(data.sections);
 
-  for (const [calcId, calc] of data.calculations.entries()) {
+  for (const [calcId, calc] of Object.entries(data.calculations)) {
     checkCalculation(`calculation:${calcId}`, calc);
   }
 
@@ -432,7 +434,7 @@ function validateReferencesAndCycles(
     state.set(calcId, "visiting");
     stack.push(calcId);
 
-    for (const dep of getCalculationRefs(data.calculations.get(calcId)!)) {
+    for (const dep of getCalculationRefs(data.calculations[calcId])) {
       if (!calculationIds.has(dep)) continue;
       const depState = state.get(dep);
       if (depState === "visiting") {
@@ -687,38 +689,35 @@ function validateAnnouncements(
       );
     }
 
-    let startsMs: number | undefined;
-    let expiresMs: number | undefined;
-
-    if (announcement.startsAt !== undefined) {
-      if (!isValidIsoTimestamp(announcement.startsAt)) {
-        pushError(
-          errors,
-          "INVALID_ANNOUNCEMENT_DATES",
-          scope,
-          `Invalid startsAt timestamp on announcement "${label}"`
-        );
-      } else {
-        startsMs = Date.parse(announcement.startsAt);
-      }
+    const startsMs =
+      announcement.startsAt !== undefined
+        ? parseIsoTimestamp(announcement.startsAt)
+        : undefined;
+    if (startsMs === null) {
+      pushError(
+        errors,
+        "INVALID_ANNOUNCEMENT_DATES",
+        scope,
+        `Invalid startsAt timestamp on announcement "${label}"`
+      );
     }
 
-    if (announcement.expiresAt !== undefined) {
-      if (!isValidIsoTimestamp(announcement.expiresAt)) {
-        pushError(
-          errors,
-          "INVALID_ANNOUNCEMENT_DATES",
-          scope,
-          `Invalid expiresAt timestamp on announcement "${label}"`
-        );
-      } else {
-        expiresMs = Date.parse(announcement.expiresAt);
-      }
+    const expiresMs =
+      announcement.expiresAt !== undefined
+        ? parseIsoTimestamp(announcement.expiresAt)
+        : undefined;
+    if (expiresMs === null) {
+      pushError(
+        errors,
+        "INVALID_ANNOUNCEMENT_DATES",
+        scope,
+        `Invalid expiresAt timestamp on announcement "${label}"`
+      );
     }
 
     if (
-      startsMs !== undefined &&
-      expiresMs !== undefined &&
+      typeof startsMs === "number" &&
+      typeof expiresMs === "number" &&
       startsMs >= expiresMs
     ) {
       pushError(
@@ -833,14 +832,6 @@ function stripNotesFromItems(items: (Question | Section)[]): SerializedItem[] {
   });
 }
 
-function serializeFinancialYear(data: FinancialYear): Record<string, unknown> {
-  return {
-    ...data,
-    sections: stripNotesFromItems(data.sections),
-    calculations: Object.fromEntries(data.calculations),
-  };
-}
-
 export function compileCatalog(
   catalog: CatalogInput,
   options: CompileOptions = {}
@@ -848,14 +839,14 @@ export function compileCatalog(
   const errors: ValidationError[] = [];
   const activeYears: Array<{
     yearNum: number;
-    data: FinancialYear;
+    entry: CatalogYearEntry;
     index: CanonicalYearIndex;
   }> = [];
-  const activeYearSet = new Set<number>();
 
-  for (const [yearStr, data] of Object.entries(catalog.years)) {
-    if (!data) continue;
+  for (const [yearStr, entry] of Object.entries(catalog.years)) {
+    if (!entry) continue;
 
+    const { financialYear: data, locales: configuredLocales } = entry;
     const yearNum = Number(yearStr);
     const scope = `FY${yearStr}`;
 
@@ -872,12 +863,9 @@ export function compileCatalog(
       );
     }
 
-    activeYearSet.add(yearNum);
-
     const index = collectAndValidateCanonicalYear(scope, data, errors);
     validateReferencesAndCycles(scope, data, index, errors);
 
-    const configuredLocales = catalog.yearLocales[yearNum] ?? {};
     for (const locale of TRANSLATION_LOCALES) {
       const localeScope = `${scope}:${locale}`;
       const bundle = configuredLocales[locale];
@@ -886,7 +874,7 @@ export function compileCatalog(
           errors,
           "MISSING_LOCALE_BUNDLE",
           localeScope,
-          "Missing locale bundle in yearLocales"
+          "Missing locale bundle"
         );
         continue;
       }
@@ -899,25 +887,12 @@ export function compileCatalog(
           errors,
           "ORPHAN_TRANSLATION",
           scope,
-          `Unsupported locale "${localeKey}" in yearLocales`
+          `Unsupported locale "${localeKey}" in year locales`
         );
       }
     }
 
-    activeYears.push({ yearNum, data, index });
-  }
-
-  for (const [yearStr, locales] of Object.entries(catalog.yearLocales)) {
-    if (!locales) continue;
-    const yearNum = Number(yearStr);
-    if (!activeYearSet.has(yearNum)) {
-      pushError(
-        errors,
-        "ORPHAN_YEAR_LOCALE",
-        `FY${yearStr}`,
-        `yearLocales entry "${yearStr}" has no matching year in years`
-      );
-    }
+    activeYears.push({ yearNum, entry, index });
   }
 
   validateAnnouncements(catalog.announcements, errors);
@@ -936,10 +911,15 @@ export function compileCatalog(
     return computeFileMetadata(relativeFile, content);
   };
 
-  for (const { yearNum, data, index } of activeYears) {
+  for (const { yearNum, entry, index } of activeYears) {
+    const { financialYear: data, locales: configuredLocales } = entry;
     const yearDirName = `FY${yearNum}`;
 
-    const dataJson = JSON.stringify(serializeFinancialYear(data), null, 2);
+    const dataJson = JSON.stringify(
+      { ...data, sections: stripNotesFromItems(data.sections) },
+      null,
+      2
+    );
     const sortedNotes = Object.fromEntries(
       sortByKeyAscii([...index.notes.entries()])
     );
@@ -961,7 +941,6 @@ export function compileCatalog(
     const yearLocaleEntries: Partial<
       Record<TranslationLocale, LocaleArtifacts>
     > = {};
-    const configuredLocales = catalog.yearLocales[yearNum]!;
 
     for (const locale of TRANSLATION_LOCALES) {
       const bundle = configuredLocales[locale]!;

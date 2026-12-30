@@ -1,5 +1,10 @@
 import { FormBeContext } from "../context";
-import { INCOME_IDS, PERSONAL_IDS } from "../ids";
+import {
+  ASSESSMENT_TYPE_OPTIONS,
+  CURRENT_STATUS_OPTIONS,
+  INCOME_IDS,
+  PERSONAL_IDS,
+} from "../ids";
 import { FormBeQuestion, FormBeSection } from "../schema";
 
 const EmploymentCount: FormBeQuestion = {
@@ -203,13 +208,13 @@ const SpouseIncome: FormBeQuestion = {
         type: "string",
         dependsOn: PERSONAL_IDS.CURRENT_STATUS,
         operator: "eq",
-        value: "married",
+        value: CURRENT_STATUS_OPTIONS.MARRIED,
       },
       {
         type: "string",
         dependsOn: PERSONAL_IDS.ASSESSMENT_TYPE,
         operator: "eq",
-        value: "joint",
+        value: ASSESSMENT_TYPE_OPTIONS.JOINT,
       },
     ],
   },

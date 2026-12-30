@@ -1,5 +1,9 @@
 import { FormBeContext } from "../context";
-import { PERSONAL_IDS } from "../ids";
+import {
+  ASSESSMENT_TYPE_OPTIONS,
+  CURRENT_STATUS_OPTIONS,
+  PERSONAL_IDS,
+} from "../ids";
 import { FormBeQuestion, FormBeSection } from "../schema";
 
 function createCurrentStatus(ctx: FormBeContext): FormBeQuestion {
@@ -13,15 +17,15 @@ function createCurrentStatus(ctx: FormBeContext): FormBeQuestion {
       type: "select",
       options: [
         {
-          value: "single",
+          value: CURRENT_STATUS_OPTIONS.SINGLE,
           title: "Single",
         },
         {
-          value: "married",
+          value: CURRENT_STATUS_OPTIONS.MARRIED,
           title: "Married",
         },
         {
-          value: "divorced-widowed",
+          value: CURRENT_STATUS_OPTIONS.DIVORCED_WIDOWED,
           title: "Divorced / Widowed",
         },
       ],
@@ -31,9 +35,9 @@ function createCurrentStatus(ctx: FormBeContext): FormBeQuestion {
         title: "Status Semasa",
         description: `Apakah status anda pada 31 Disember ${ctx.year}?`,
         options: {
-          single: "Bujang",
-          married: "Berkahwin",
-          "divorced-widowed": "Bercerai / Balu / Duda",
+          [CURRENT_STATUS_OPTIONS.SINGLE]: "Bujang",
+          [CURRENT_STATUS_OPTIONS.MARRIED]: "Berkahwin",
+          [CURRENT_STATUS_OPTIONS.DIVORCED_WIDOWED]: "Bercerai / Balu / Duda",
         },
       },
     },
@@ -50,15 +54,15 @@ const AssessmentType: FormBeQuestion = {
     type: "select",
     options: [
       {
-        value: "joint",
+        value: ASSESSMENT_TYPE_OPTIONS.JOINT,
         title: "Joint",
       },
       {
-        value: "separate",
+        value: ASSESSMENT_TYPE_OPTIONS.SEPARATE,
         title: "Separate",
       },
       {
-        value: "self-spouse-no-income",
+        value: ASSESSMENT_TYPE_OPTIONS.SELF_SPOUSE_NO_INCOME,
         title: "Self where spouse has no income",
       },
     ],
@@ -66,7 +70,7 @@ const AssessmentType: FormBeQuestion = {
   visibilityCondition: {
     type: "string",
     dependsOn: PERSONAL_IDS.CURRENT_STATUS,
-    value: "married",
+    value: CURRENT_STATUS_OPTIONS.MARRIED,
     operator: "eq",
   },
   tips: "The best way to check if you should file for joint or separate assessment is to prepare the tax return in both ways to see which is more beneficial.",
@@ -77,9 +81,10 @@ const AssessmentType: FormBeQuestion = {
       description:
         "Adakah anda memilih taksiran bersama pasangan, berasingan atau diri sendiri?",
       options: {
-        joint: "Bersama",
-        separate: "Berasingan",
-        "self-spouse-no-income": "Sendiri (pasangan tiada pendapatan)",
+        [ASSESSMENT_TYPE_OPTIONS.JOINT]: "Bersama",
+        [ASSESSMENT_TYPE_OPTIONS.SEPARATE]: "Berasingan",
+        [ASSESSMENT_TYPE_OPTIONS.SELF_SPOUSE_NO_INCOME]:
+          "Sendiri (pasangan tiada pendapatan)",
       },
       tips: "Cara terbaik untuk menentukan sama ada anda patut memilih taksiran bersama atau berasingan adalah dengan menyediakan pengiraan cukai bagi kedua-dua cara untuk melihat mana yang lebih menguntungkan.",
       explanatoryNotes: `Pilih ‘Bersama’ jika pasangan memilih taksiran bersama untuk dikeluarkan atas nama suami / isteri. Pasangan tersebut tidak perlu mengisi ruang B11 hingga B28 dan Bahagian G Borang BE.`,

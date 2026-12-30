@@ -105,8 +105,7 @@ describe("buildFormBeYear", () => {
     );
 
     const compiled = compileCatalog({
-      years: { 2027: financialYear },
-      yearLocales: { 2027: locales },
+      years: { 2027: pkg },
       announcements: [],
     });
     assert.equal(compiled.ok, true);
@@ -252,8 +251,7 @@ describe("buildFormBeYear", () => {
     );
 
     const compiled = compileCatalog({
-      years: { 2027: pkg.financialYear },
-      yearLocales: { 2027: pkg.locales },
+      years: { 2027: pkg },
       announcements: [],
     });
     assert.equal(compiled.ok, true);
@@ -317,7 +315,7 @@ describe("buildFormBeYear", () => {
           }
           q.i18n.ms.title = "Peralatan Diubah";
         });
-        draft.calculations.delete("total-relief");
+        delete draft.calculations["total-relief"];
       },
     });
 
@@ -347,9 +345,9 @@ describe("buildFormBeYear", () => {
         limit: 12000,
       });
     }
-    assert.equal(baseYear.financialYear.calculations.has("total-relief"), true);
+    assert.equal("total-relief" in baseYear.financialYear.calculations, true);
     assert.equal(
-      mutatedYear.financialYear.calculations.has("total-relief"),
+      "total-relief" in mutatedYear.financialYear.calculations,
       false
     );
     assert.equal(

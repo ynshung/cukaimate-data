@@ -1,5 +1,4 @@
-import { GlobalCalculations } from "@/constants/calculations";
-import { OTHER_IDS } from "../ids";
+import { GlobalCalculations, OTHER_IDS } from "../ids";
 import { FormBeQuestion, FormBeSection } from "../schema";
 
 const Section110: FormBeQuestion = {

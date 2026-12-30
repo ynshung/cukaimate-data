@@ -1,6 +1,6 @@
 import fs from "fs-extra";
 import path from "path";
-import { announcements, yearLocales, years } from "../index";
+import { catalog } from "../index";
 import { compileCatalog } from "@/compiler";
 
 const BUILD_DIR = path.join(__dirname, "../build");
@@ -8,7 +8,7 @@ const BUILD_DIR = path.join(__dirname, "../build");
 async function build() {
   console.log("Starting build process...");
 
-  const result = compileCatalog({ years, yearLocales, announcements });
+  const result = compileCatalog(catalog);
 
   if (!result.ok) {
     console.error(

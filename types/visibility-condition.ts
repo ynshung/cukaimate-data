@@ -1,24 +1,25 @@
-type Operator = "eq" | "neq" | "lte" | "gte"; // eq by default
+type EqualityOperator = "eq" | "neq";
+type ComparisonOperator = EqualityOperator | "lte" | "gte";
 
 interface BooleanCondition {
   type: "boolean";
   dependsOn: string;
   value: boolean;
-  operator: Operator;
+  operator: EqualityOperator;
 }
 
 interface StringCondition {
   type: "string";
   dependsOn: string;
   value: string;
-  operator: Operator;
+  operator: EqualityOperator;
 }
 
 interface NumberCondition {
   type: "number";
   dependsOn: string;
   value: number;
-  operator: Operator;
+  operator: ComparisonOperator;
 }
 
 interface AndCondition {

@@ -36,5 +36,5 @@ export interface FinancialYear {
   endDate: Date;
   startFilingDate: Date;
   endFilingDate: Date;
-  calculations: Map<string, Calculation>;
+  calculations: Record<string, Calculation>;
 }

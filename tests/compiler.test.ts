@@ -1,10 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {
-  announcements as repoAnnouncements,
-  yearLocales as repoYearLocales,
-  years as repoYears,
-} from "../index";
+import { AvailableYears, catalog as repoCatalog } from "../index";
 import {
   CatalogInput,
   compileCatalog,
@@ -18,10 +14,10 @@ import { FinancialYear } from "@/types/financial-year";
 import { YearLocaleBundle } from "@/types/locale";
 
 function makeValidCatalog(): CatalogInput {
-  const calculations = new Map<string, Calculation>([
-    ["total-income", { type: "sum", idList: ["salary"] }],
-    ["net-taxable", { type: "minus", id1: "total-income", id2: "relief" }],
-  ]);
+  const calculations: Record<string, Calculation> = {
+    "total-income": { type: "sum", idList: ["salary"] },
+    "net-taxable": { type: "minus", id1: "total-income", id2: "relief" },
+  };
 
   const fy2026: FinancialYear = {
     type: "BE",
@@ -121,8 +117,12 @@ function makeValidCatalog(): CatalogInput {
   };
 
   return {
-    years: { 2026: fy2026 },
-    yearLocales: { 2026: { ms: msBundle } },
+    years: {
+      2026: {
+        financialYear: fy2026,
+        locales: { ms: msBundle },
+      },
+    },
     announcements: [],
   };
 }
@@ -189,26 +189,25 @@ describe("compileCatalog", () => {
     assert.deepEqual(v2Parsed.announcements, []);
   });
 
-  it("rejects registry key mismatches, invalid year dates, and orphan yearLocales", () => {
+  it("rejects registry key mismatches and invalid year dates", () => {
     const catalog = makeValidCatalog();
-    catalog.years[2026]!.year = 2025;
-    catalog.years[2026]!.startDate = new Date("2026-12-31");
-    catalog.years[2026]!.endDate = new Date("2026-01-01");
-    catalog.years[2026]!.startFilingDate = new Date("2027-05-01");
-    catalog.years[2026]!.endFilingDate = new Date("2027-04-30");
-    catalog.yearLocales[2024] = {};
+    const fy = catalog.years[2026]!.financialYear;
+    fy.year = 2025;
+    fy.startDate = new Date("2026-12-31");
+    fy.endDate = new Date("2026-01-01");
+    fy.startFilingDate = new Date("2027-05-01");
+    fy.endFilingDate = new Date("2027-04-30");
 
     const result = compileCatalog(catalog);
     assert.equal(result.ok, false);
     const codes = errorCodes(result.errors);
     assert.ok(codes.includes("YEAR_KEY_MISMATCH"));
     assert.ok(codes.includes("INVALID_YEAR_DATES"));
-    assert.ok(codes.includes("ORPHAN_YEAR_LOCALE"));
   });
 
   it("rejects duplicate IDs and blank canonical fields", () => {
     const catalog = makeValidCatalog();
-    const secB = catalog.years[2026]!.sections[0];
+    const secB = catalog.years[2026]!.financialYear.sections[0];
     secB.title = "   ";
     secB.questions.push({
       id: "salary",
@@ -228,7 +227,8 @@ describe("compileCatalog", () => {
 
   it("rejects dangling references and invalid select option values", () => {
     const catalog = makeValidCatalog();
-    const reliefQuestion = catalog.years[2026]!.sections[1].questions[0];
+    const fy = catalog.years[2026]!.financialYear;
+    const reliefQuestion = fy.sections[1].questions[0];
     if ("questions" in reliefQuestion) throw new Error("expected question");
 
     reliefQuestion.visibilityCondition = {
@@ -254,11 +254,11 @@ describe("compileCatalog", () => {
         id: "missing-limit-target",
       };
     }
-    catalog.years[2026]!.calculations.set("bad-calc", {
+    fy.calculations["bad-calc"] = {
       type: "multiply",
       id1: "missing-calc-input",
       multiplier: 0.5,
-    });
+    };
 
     const result = compileCatalog(catalog);
     assert.equal(result.ok, false);
@@ -272,16 +272,17 @@ describe("compileCatalog", () => {
 
   it("rejects cycles in calculation dependencies", () => {
     const catalog = makeValidCatalog();
-    catalog.years[2026]!.calculations.set("cycle-a", {
+    const { calculations } = catalog.years[2026]!.financialYear;
+    calculations["cycle-a"] = {
       type: "multiply",
       id1: "cycle-b",
       multiplier: 1,
-    });
-    catalog.years[2026]!.calculations.set("cycle-b", {
+    };
+    calculations["cycle-b"] = {
       type: "multiply",
       id1: "cycle-a",
       multiplier: 1,
-    });
+    };
 
     const result = compileCatalog(catalog);
     assert.equal(result.ok, false);
@@ -290,7 +291,7 @@ describe("compileCatalog", () => {
 
   it("rejects locale bundle mismatches, missing translations, unexpected fields, and orphans", () => {
     const catalog = makeValidCatalog();
-    const ms = catalog.yearLocales[2026]!.ms!;
+    const ms = catalog.years[2026]!.locales.ms!;
     ms.overlay.sections["orphan-sec"] = { title: "Extra" };
     delete ms.overlay.questions.relief;
     ms.overlay.questions.salary.tips = "Unexpected tip";
@@ -310,7 +311,7 @@ describe("compileCatalog", () => {
 
   it("rejects missing locale bundles", () => {
     const catalog = makeValidCatalog();
-    catalog.yearLocales[2026] = {};
+    catalog.years[2026]!.locales = {};
 
     const result = compileCatalog(catalog);
     assert.equal(result.ok, false);
@@ -375,15 +376,12 @@ describe("compileCatalog", () => {
   });
 
   it("compiles the real repository catalog cleanly", () => {
-    const result = compileCatalog({
-      years: repoYears,
-      yearLocales: repoYearLocales,
-      announcements: repoAnnouncements,
-    });
+    const registeredYears: AvailableYears[] = [2026, 2025];
+    const result = compileCatalog(repoCatalog);
 
     assert.equal(result.ok, true);
-    assert.deepEqual(result.v1Index.availableYears, [2026, 2025]);
-    assert.deepEqual(result.v2Index.availableYears, [2026, 2025]);
+    assert.deepEqual(result.v1Index.availableYears, registeredYears);
+    assert.deepEqual(result.v2Index.availableYears, registeredYears);
 
     for (const yearNum of result.v2Index.availableYears) {
       const meta: V2YearMetadata = result.v2Index.years[yearNum];

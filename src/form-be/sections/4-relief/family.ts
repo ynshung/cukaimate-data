@@ -1,5 +1,10 @@
 import { FormBeContext } from "../../context";
-import { PERSONAL_IDS, RELIEF_IDS } from "../../ids";
+import {
+  ASSESSMENT_TYPE_OPTIONS,
+  CURRENT_STATUS_OPTIONS,
+  PERSONAL_IDS,
+  RELIEF_IDS,
+} from "../../ids";
 import { FormBeQuestion, FormBeSection } from "../../schema";
 
 function createBreastfeedingEquipment(ctx: FormBeContext): FormBeQuestion {
@@ -192,13 +197,13 @@ const Spouse: FormBeQuestion = {
       {
         type: "string",
         dependsOn: PERSONAL_IDS.CURRENT_STATUS,
-        value: "married",
+        value: CURRENT_STATUS_OPTIONS.MARRIED,
         operator: "eq",
       },
       {
         type: "string",
         dependsOn: PERSONAL_IDS.ASSESSMENT_TYPE,
-        value: "separate",
+        value: ASSESSMENT_TYPE_OPTIONS.SEPARATE,
         operator: "neq",
       },
     ],
@@ -243,7 +248,7 @@ const Alimony: FormBeQuestion = {
   visibilityCondition: {
     type: "string",
     dependsOn: PERSONAL_IDS.CURRENT_STATUS,
-    value: "divorced-widowed",
+    value: CURRENT_STATUS_OPTIONS.DIVORCED_WIDOWED,
     operator: "eq",
   },
   explanatoryNotes: `Deduction for payment of alimony to a former wife** is limited to RM4,000 or the actual amount paid if the amount of alimony paid is less than the allowable deduction. The total deduction for a wife living together and alimony payments to the former wife is restricted to RM4,000.
@@ -273,7 +278,7 @@ const DisabledSpouse: FormBeQuestion = {
   visibilityCondition: {
     type: "string",
     dependsOn: PERSONAL_IDS.CURRENT_STATUS,
-    value: "single",
+    value: CURRENT_STATUS_OPTIONS.SINGLE,
     operator: "neq",
   },
   i18n: {

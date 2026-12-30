@@ -1,12 +1,10 @@
 export interface Sum {
   type: "sum";
-  id?: string;
   idList: string[];
 }
 
 export interface Minus {
   type: "minus";
-  id?: string;
   // id1 - id2 (0 if negative)
   id1: string;
   id2: string;
@@ -15,14 +13,12 @@ export interface Minus {
 
 export interface Multiply {
   type: "multiply";
-  id?: string;
   id1: string;
   multiplier: number;
 }
 
 export interface TieredTax {
   type: "tiered-tax";
-  id?: string;
   id1: string; // chargeable income
   brackets: {
     threshold: number;
