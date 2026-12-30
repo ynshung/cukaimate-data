@@ -3,17 +3,16 @@ import { describe, it } from "node:test";
 import { compileCatalog } from "@/compiler";
 import {
   buildFormBeYear,
+  FormBeYearDelta,
+  INCOME_IDS,
   insertIntoSection,
-  removeLocaleQuestion,
+  PAID_IDS,
+  PERSONAL_IDS,
+  RELIEF_IDS,
   removeNode,
-  updateLocaleQuestion,
   updateQuestion,
   updateSection,
 } from "@/form-be";
-import { PERSONAL_IDS } from "@/form-be/1-personal/constants";
-import { INCOME_IDS } from "@/form-be/2-income/constants";
-import { RELIEF_IDS } from "@/form-be/4-relief/constants";
-import { PAID_IDS } from "@/form-be/7-paid/constants";
 import { Question, Section } from "@/types/financial-year";
 
 const TEST_URLS = {
@@ -146,11 +145,12 @@ describe("buildFormBeYear", () => {
     );
 
     assert.match(
-      findQuestion(sections, RELIEF_IDS.RESIDENTAL_INTEREST_500000).description,
+      findQuestion(sections, RELIEF_IDS.RESIDENTIAL_INTEREST_500000)
+        .description,
       /January 1, 2025, and December 31, 2027/
     );
     assert.match(
-      ms.overlay.questions[RELIEF_IDS.RESIDENTAL_INTEREST_500000].description,
+      ms.overlay.questions[RELIEF_IDS.RESIDENTIAL_INTEREST_500000].description,
       /1 Januari 2025 hingga 31 Disember 2027/
     );
 
@@ -165,27 +165,25 @@ describe("buildFormBeYear", () => {
     );
   });
 
-  it("supports typed deltas for editing, inserting, and removing nodes cleanly", () => {
+  it("supports co-located deltas for editing, inserting, and removing nodes cleanly", () => {
     const pkg = buildFormBeYear({
       year: 2027,
       explanatoryNotesUrls: TEST_URLS,
-      applyDelta: ({ financialYear, locales }) => {
-        updateQuestion(
-          financialYear.sections,
-          RELIEF_IDS.LEARNING_DISABILITY,
-          (q) => {
-            if (q.inputType.type === "number") {
-              q.inputType.totalLimit = { type: "fixed-limit", limit: 10000 };
-            }
+      applyDelta: (draft) => {
+        updateQuestion(draft.sections, RELIEF_IDS.LEARNING_DISABILITY, (q) => {
+          if (q.inputType.type === "number") {
+            q.inputType.totalLimit = { type: "fixed-limit", limit: 10000 };
           }
-        );
+          q.i18n.ms.title = "Diagnosis Kurang Upaya (Dikemas Kini)";
+        });
 
-        updateSection(financialYear.sections, RELIEF_IDS.FAMILY_SECTION, (s) => {
+        updateSection(draft.sections, RELIEF_IDS.FAMILY_SECTION, (s) => {
           s.title = "Family & Dependents";
+          s.i18n.ms.title = "Keluarga & Tanggungan";
         });
 
         insertIntoSection(
-          financialYear.sections,
+          draft.sections,
           RELIEF_IDS.OTHER_SECTION,
           {
             id: "solar-panel-relief",
@@ -198,25 +196,18 @@ describe("buildFormBeYear", () => {
               isCurrency: true,
               totalLimit: { type: "fixed-limit", limit: 2500 },
             },
+            i18n: {
+              ms: {
+                title: "Panel Solar Domestik",
+                description: "Pemasangan panel solar kediaman.",
+                explanatoryNotes: "Dibenarkan sehingga RM2,500.",
+              },
+            },
           },
-          { before: RELIEF_IDS.RESIDENTAL_INTEREST }
+          { before: RELIEF_IDS.RESIDENTIAL_INTEREST }
         );
-        locales.ms.overlay.questions["solar-panel-relief"] = {
-          title: "Panel Solar Domestik",
-          description: "Pemasangan panel solar kediaman.",
-        };
-        locales.ms.notes["solar-panel-relief"] = "Dibenarkan sehingga RM2,500.";
 
-        removeNode(financialYear.sections, RELIEF_IDS.FOOD_WASTE);
-        removeLocaleQuestion(locales.ms, RELIEF_IDS.FOOD_WASTE);
-
-        updateLocaleQuestion(
-          locales.ms,
-          RELIEF_IDS.LEARNING_DISABILITY,
-          (entry) => {
-            entry.title = "Diagnosis Kurang Upaya (Dikemas Kini)";
-          }
-        );
+        removeNode(draft.sections, RELIEF_IDS.FOOD_WASTE);
       },
     });
 
@@ -236,8 +227,24 @@ describe("buildFormBeYear", () => {
       null
     );
     assert.equal(
+      RELIEF_IDS.FOOD_WASTE in pkg.locales.ms.overlay.questions,
+      false
+    );
+    assert.equal(
       tryFindQuestion(pkg.financialYear.sections, "solar-panel-relief")?.title,
       "Domestic Solar Panels"
+    );
+    assert.equal(
+      pkg.locales.ms.overlay.questions["solar-panel-relief"].title,
+      "Panel Solar Domestik"
+    );
+    assert.equal(
+      pkg.locales.ms.notes["solar-panel-relief"],
+      "Dibenarkan sehingga RM2,500."
+    );
+    assert.equal(
+      pkg.locales.ms.overlay.sections[RELIEF_IDS.FAMILY_SECTION].title,
+      "Keluarga & Tanggungan"
     );
     assert.equal(
       pkg.locales.ms.overlay.questions[RELIEF_IDS.LEARNING_DISABILITY].title,
@@ -253,47 +260,42 @@ describe("buildFormBeYear", () => {
   });
 
   it("throws fast when delta helpers target non-existent IDs", () => {
-    const pkg = buildFormBeYear({
-      year: 2027,
-      explanatoryNotesUrls: TEST_URLS,
-    });
+    const expectDeltaThrows = (applyDelta: FormBeYearDelta) => {
+      assert.throws(
+        () =>
+          buildFormBeYear({
+            year: 2027,
+            explanatoryNotesUrls: TEST_URLS,
+            applyDelta,
+          }),
+        /not found/
+      );
+    };
 
-    assert.throws(
-      () => updateQuestion(pkg.financialYear.sections, "no-such-q", () => {}),
-      /not found/
-    );
-    assert.throws(
-      () => updateSection(pkg.financialYear.sections, "no-such-sec", () => {}),
-      /not found/
-    );
-    assert.throws(
-      () =>
-        insertIntoSection(
-          pkg.financialYear.sections,
-          RELIEF_IDS.FAMILY_SECTION,
-          {
-            id: "x",
-            title: "X",
-            description: "X",
-            allowAttachment: false,
-            inputType: { type: "boolean" },
-          },
-          { after: "no-such-anchor" }
-        ),
-      /not found/
-    );
-    assert.throws(
-      () => removeNode(pkg.financialYear.sections, "no-such-node"),
-      /not found/
-    );
-    assert.throws(
-      () => updateLocaleQuestion(pkg.locales.ms, "no-such-q", () => {}),
-      /not found/
-    );
-    assert.throws(
-      () => removeLocaleQuestion(pkg.locales.ms, "no-such-q"),
-      /not found/
-    );
+    expectDeltaThrows((draft) => {
+      updateQuestion(draft.sections, "no-such-q", () => {});
+    });
+    expectDeltaThrows((draft) => {
+      updateSection(draft.sections, "no-such-sec", () => {});
+    });
+    expectDeltaThrows((draft) => {
+      insertIntoSection(
+        draft.sections,
+        RELIEF_IDS.FAMILY_SECTION,
+        {
+          id: "x",
+          title: "X",
+          description: "X",
+          allowAttachment: false,
+          inputType: { type: "boolean" },
+          i18n: { ms: { title: "X", description: "X" } },
+        },
+        { after: "no-such-anchor" }
+      );
+    });
+    expectDeltaThrows((draft) => {
+      removeNode(draft.sections, "no-such-node");
+    });
   });
 
   it("isolates built years so mutations in one year never leak into another", () => {
@@ -304,28 +306,18 @@ describe("buildFormBeYear", () => {
     const mutatedYear = buildFormBeYear({
       year: 2026,
       explanatoryNotesUrls: TEST_URLS,
-      applyDelta: ({ financialYear, locales }) => {
-        updateQuestion(
-          financialYear.sections,
-          RELIEF_IDS.SUPPORTING_EQUIPMENT,
-          (q) => {
-            q.title = "Mutated Supporting Equipment";
-            if (
-              q.inputType.type === "number" &&
-              q.inputType.totalLimit?.type === "fixed-limit"
-            ) {
-              q.inputType.totalLimit.limit = 12000;
-            }
+      applyDelta: (draft) => {
+        updateQuestion(draft.sections, RELIEF_IDS.SUPPORTING_EQUIPMENT, (q) => {
+          q.title = "Mutated Supporting Equipment";
+          if (
+            q.inputType.type === "number" &&
+            q.inputType.totalLimit?.type === "fixed-limit"
+          ) {
+            q.inputType.totalLimit.limit = 12000;
           }
-        );
-        financialYear.calculations.delete("total-relief");
-        updateLocaleQuestion(
-          locales.ms,
-          RELIEF_IDS.SUPPORTING_EQUIPMENT,
-          (entry) => {
-            entry.title = "Peralatan Diubah";
-          }
-        );
+          q.i18n.ms.title = "Peralatan Diubah";
+        });
+        draft.calculations.delete("total-relief");
       },
     });
 

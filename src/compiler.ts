@@ -7,16 +7,13 @@ import {
   QuestionTranslation,
   SUPPORTED_LOCALES,
   SupportedLocale,
+  TRANSLATION_LOCALES,
   TranslationLocale,
   YearLocaleBundle,
   YearLocaleOverlay,
 } from "@/types/locale";
 import { VisibilityCondition } from "@/types/visibility-condition";
 
-const TRANSLATION_LOCALES: readonly TranslationLocale[] =
-  SUPPORTED_LOCALES.filter(
-    (locale): locale is TranslationLocale => locale !== "en"
-  );
 const TRANSLATION_LOCALE_SET = new Set<string>(TRANSLATION_LOCALES);
 
 export interface CatalogInput {

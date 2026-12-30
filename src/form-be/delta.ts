@@ -1,42 +1,40 @@
-import { Question, Section } from "@/types/financial-year";
-import { QuestionTranslation, YearLocaleBundle } from "@/types/locale";
-
-export type SectionNode = Question | Section;
+import {
+  FormBeNode,
+  FormBeQuestion,
+  FormBeSection,
+  isFormBeSection,
+} from "./schema";
 
 export type InsertPosition =
   | { before: string }
   | { after: string }
   | { index: number };
 
-interface NodeSlot<T extends SectionNode = SectionNode> {
-  parent: SectionNode[];
+interface NodeSlot<T extends FormBeNode = FormBeNode> {
+  parent: FormBeNode[];
   index: number;
   node: T;
 }
 
-function isSection(node: SectionNode): node is Section {
-  return "questions" in node;
+function isFormBeQuestion(node: FormBeNode): node is FormBeQuestion {
+  return !isFormBeSection(node);
 }
 
-function isQuestion(node: SectionNode): node is Question {
-  return !isSection(node);
-}
-
-function isAnyNode(_node: SectionNode): _node is SectionNode {
+function isAnyNode(_node: FormBeNode): _node is FormBeNode {
   return true;
 }
 
-function findNodeSlot<T extends SectionNode>(
-  nodes: SectionNode[],
+function findNodeSlot<T extends FormBeNode>(
+  nodes: FormBeNode[],
   id: string,
-  predicate: (node: SectionNode) => node is T
+  predicate: (node: FormBeNode) => node is T
 ): NodeSlot<T> | null {
   for (let i = 0; i < nodes.length; i++) {
     const node = nodes[i];
     if (node.id === id && predicate(node)) {
       return { parent: nodes, index: i, node };
     }
-    if (isSection(node)) {
+    if (isFormBeSection(node)) {
       const nested = findNodeSlot(node.questions, id, predicate);
       if (nested) return nested;
     }
@@ -44,43 +42,46 @@ function findNodeSlot<T extends SectionNode>(
   return null;
 }
 
-export function updateQuestion(
-  sections: Section[],
-  questionId: string,
-  updater: (question: Question) => Question | void
+function updateNode<T extends FormBeNode>(
+  sections: FormBeSection[],
+  id: string,
+  kind: "question" | "section",
+  predicate: (node: FormBeNode) => node is T,
+  updater: (node: T) => T | void
 ): void {
-  const slot = findNodeSlot(sections, questionId, isQuestion);
+  const slot = findNodeSlot(sections, id, predicate);
   if (!slot) {
-    throw new Error(`Form BE delta error: question "${questionId}" not found.`);
+    throw new Error(`Form BE delta error: ${kind} "${id}" not found.`);
   }
   const replacement = updater(slot.node);
   if (replacement !== undefined) {
     slot.parent[slot.index] = replacement;
   }
+}
+
+export function updateQuestion(
+  sections: FormBeSection[],
+  questionId: string,
+  updater: (question: FormBeQuestion) => FormBeQuestion | void
+): void {
+  updateNode(sections, questionId, "question", isFormBeQuestion, updater);
 }
 
 export function updateSection(
-  sections: Section[],
+  sections: FormBeSection[],
   sectionId: string,
-  updater: (section: Section) => Section | void
+  updater: (section: FormBeSection) => FormBeSection | void
 ): void {
-  const slot = findNodeSlot(sections, sectionId, isSection);
-  if (!slot) {
-    throw new Error(`Form BE delta error: section "${sectionId}" not found.`);
-  }
-  const replacement = updater(slot.node);
-  if (replacement !== undefined) {
-    slot.parent[slot.index] = replacement;
-  }
+  updateNode(sections, sectionId, "section", isFormBeSection, updater);
 }
 
 export function insertIntoSection(
-  sections: Section[],
+  sections: FormBeSection[],
   sectionId: string,
-  node: SectionNode,
+  node: FormBeNode,
   position?: InsertPosition
 ): void {
-  const slot = findNodeSlot(sections, sectionId, isSection);
+  const slot = findNodeSlot(sections, sectionId, isFormBeSection);
   if (!slot) {
     throw new Error(`Form BE delta error: section "${sectionId}" not found.`);
   }
@@ -98,7 +99,9 @@ export function insertIntoSection(
   }
 
   const targetId = "before" in position ? position.before : position.after;
-  const targetIndex = section.questions.findIndex((item) => item.id === targetId);
+  const targetIndex = section.questions.findIndex(
+    (item) => item.id === targetId
+  );
   if (targetIndex === -1) {
     throw new Error(
       `Form BE delta error: target node "${targetId}" not found in section "${sectionId}".`
@@ -109,40 +112,10 @@ export function insertIntoSection(
   section.questions.splice(insertIndex, 0, node);
 }
 
-export function removeNode(sections: Section[], nodeId: string): void {
+export function removeNode(sections: FormBeSection[], nodeId: string): void {
   const slot = findNodeSlot(sections, nodeId, isAnyNode);
   if (!slot) {
     throw new Error(`Form BE delta error: node "${nodeId}" not found.`);
   }
   slot.parent.splice(slot.index, 1);
-}
-
-export function updateLocaleQuestion(
-  bundle: YearLocaleBundle,
-  questionId: string,
-  updater: (translation: QuestionTranslation) => QuestionTranslation | void
-): void {
-  const existing = bundle.overlay.questions[questionId];
-  if (!existing) {
-    throw new Error(
-      `Form BE delta error: locale question "${questionId}" not found in locale "${bundle.overlay.locale}".`
-    );
-  }
-  const replacement = updater(existing);
-  if (replacement !== undefined) {
-    bundle.overlay.questions[questionId] = replacement;
-  }
-}
-
-export function removeLocaleQuestion(
-  bundle: YearLocaleBundle,
-  questionId: string
-): void {
-  if (!(questionId in bundle.overlay.questions)) {
-    throw new Error(
-      `Form BE delta error: locale question "${questionId}" not found in locale "${bundle.overlay.locale}".`
-    );
-  }
-  delete bundle.overlay.questions[questionId];
-  delete bundle.notes[questionId];
 }
