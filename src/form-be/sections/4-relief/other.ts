@@ -151,7 +151,7 @@ function createResidentialUnder750000(ctx: FormBeContext): FormBeQuestion {
 function createResidentialInterestSection(ctx: FormBeContext): FormBeSection {
   return {
     id: RELIEF_IDS.RESIDENTIAL_INTEREST,
-    title: "Residental Interest",
+    title: "Residential Interest",
     icon: "house-chimney",
     questions: [
       createResidentialUnder500000(ctx),

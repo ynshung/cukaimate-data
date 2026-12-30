@@ -251,7 +251,7 @@ const Alimony: FormBeQuestion = {
     value: CURRENT_STATUS_OPTIONS.DIVORCED_WIDOWED,
     operator: "eq",
   },
-  explanatoryNotes: `Deduction for payment of alimony to a former wife** is limited to RM4,000 or the actual amount paid if the amount of alimony paid is less than the allowable deduction. The total deduction for a wife living together and alimony payments to the former wife is restricted to RM4,000.
+  explanatoryNotes: `Deduction for payment of alimony to a former wife is limited to RM4,000 or the actual amount paid if the amount of alimony paid is less than the allowable deduction. The total deduction for a wife living together and alimony payments to the former wife is restricted to RM4,000.
 
 Voluntary alimony payments under a mutual agreement but without any formal agreement do not qualify for deduction.`,
   i18n: {
@@ -269,7 +269,7 @@ const DisabledSpouse: FormBeQuestion = {
   id: RELIEF_IDS.DISABLED_SPOUSE,
   icon: "wheelchair",
   title: "Disabled Spouse",
-  description: "Is your husband or wife is certified as a disabled person?",
+  description: "Is your husband or wife certified as a disabled person?",
   inputType: {
     type: "boolean",
     valueIfTrue: 6000,
