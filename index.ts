@@ -1,8 +1,6 @@
 import { announcements } from "@/announcements";
-import { FY2025 } from "@/FY2025";
-import { FY2025MsBundle } from "@/FY2025/locales/ms";
-import { FY2026 } from "@/FY2026";
-import { FY2026MsBundle } from "@/FY2026/locales/ms";
+import { FY2025, FY2025Locales } from "@/years/FY2025";
+import { FY2026, FY2026Locales } from "@/years/FY2026";
 import { TranslationLocale, YearLocaleBundle } from "@/types/locale";
 
 export const years = {
@@ -16,12 +14,8 @@ export const yearLocales: Record<
   AvailableYears,
   Partial<Record<TranslationLocale, YearLocaleBundle>>
 > = {
-  [FY2025.year]: {
-    ms: FY2025MsBundle,
-  },
-  [FY2026.year]: {
-    ms: FY2026MsBundle,
-  },
+  [FY2025.year]: FY2025Locales,
+  [FY2026.year]: FY2026Locales,
 };
 
 export { announcements };
