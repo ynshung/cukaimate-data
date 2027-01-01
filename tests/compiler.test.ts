@@ -376,7 +376,7 @@ describe("compileCatalog", () => {
   });
 
   it("compiles the real repository catalog cleanly", () => {
-    const registeredYears: AvailableYears[] = [2026, 2025];
+    const registeredYears: AvailableYears[] = [2027, 2026, 2025];
     const result = compileCatalog(repoCatalog);
 
     assert.equal(result.ok, true);
