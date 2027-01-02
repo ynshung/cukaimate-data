@@ -6,9 +6,10 @@
   "scripts": {
     "build": "ts-node -r tsconfig-paths/register scripts/build-data.ts",
     "serve": "ts-node src/server.ts",
-    "watch": "nodemon --watch src --watch types --watch constants --ext ts --exec \"npm run build\"",
-    "dev": "concurrently \"npm run watch\" \"npm run serve\"",
-    "lint": "tsc --noEmit"
+    "watch": "nodemon --watch src --watch types --watch scripts --watch index.ts --ext ts --exec \"pnpm run build\"",
+    "dev": "concurrently \"pnpm run watch\" \"pnpm run serve\"",
+    "lint": "tsc --noEmit",
+    "test": "node -r ts-node/register -r tsconfig-paths/register --test tests/**/*.test.ts"
   },
   "keywords": [],
   "author": "",

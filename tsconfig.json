@@ -11,6 +11,6 @@
       "@/*": ["./src/*", "./*"]
     }
   },
-  "include": ["src/**/*", "types/**/*", "scripts/**/*", "index.ts"],
+  "include": ["src/**/*", "types/**/*", "scripts/**/*", "tests/**/*", "index.ts"],
   "exclude": ["node_modules", "build"]
 }

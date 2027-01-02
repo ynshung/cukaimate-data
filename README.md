@@ -14,7 +14,7 @@ A data repository containing structured Malaysian tax relief and assessment reco
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) (v16 or higher)
-- npm or yarn
+- pnpm
 
 ### Installation
 
@@ -23,40 +23,42 @@ Clone the repository and install dependencies:
 ```bash
 git clone https://github.com/ynshung/cukaimate-data
 cd cukaimate-data
-npm install
+pnpm install
 ```
 
 ## Available Scripts
 
 In the project directory, you can run:
 
-### `npm run dev`
+### `pnpm run dev`
 Concurrently starts the TypeScript watcher (`watch` script) and the local API server (`serve` script). This is the primary command for local development.
 
-### `npm run build`
+### `pnpm run build`
 Compiles all the TypeScript models defined in `src/` and converts them to JSON format inside the `build/` directory using the `scripts/build-data.ts` module.
 
-### `npm run watch`
-Watches the `src/`, `types/`, and `constants/` directories. On any detected source changes, it automatically triggers `npm run build`.
+### `pnpm run watch`
+Watches `src/`, `types/`, `scripts/`, and `index.ts`. On any detected source changes, it automatically triggers `pnpm run build`.
 
-### `npm run serve`
+### `pnpm run serve`
 Fires up a local Express server on `http://localhost:2818` to static-serve the generated JSON content from the `build/` directory.
 
-### `npm run lint`
+### `pnpm run lint`
 Runs the TypeScript compiler (`tsc`) as a linter without emitting compiled files to check for type errors.
+
+### `pnpm test`
+Runs the compiler and Form BE test suite via Node's built-in test runner.
 
 ## Project Structure
 
 ```plaintext
 .
 ├── build/               # Generated JSON data and API directory
-├── constants/           # Global constant definitions
 ├── scripts/
 │   └── build-data.ts    # Compilation script processing TS objects into JSON
-├── src/                 # Financial Year models (e.g., FY2025, FY2026)
+├── src/                 # Form BE schema, compiler, year definitions, server
+├── tests/               # Compiler and Form BE test suite
 ├── types/               # Shared TypeScript interface and type definitions
-├── index.ts             # Entry point aggregating all FY definitions
-└── server.ts            # Express server configuration
+└── index.ts             # Unified catalog registry aggregating all FY definitions
 ```
 
 ## Contributing

@@ -14,6 +14,13 @@ import { Announcement } from "@/types/announcement";
  *   expiresAt: "2026-05-01T00:00:00+08:00",
  *   url: "https://example.com/ya-2026-changes",
  *   actionLabel: "What's new",
+ *   i18n: {
+ *     ms: {
+ *       title: "Pelepasan TT 2026 Kini Tersedia",
+ *       body: "Tukar ke TT 2026 di bahagian atas kanan untuk mula menjejak pelepasan cukai tahun ini.",
+ *       actionLabel: "Apa yang baharu",
+ *     },
+ *   },
  * }
  */
 export const announcements: Announcement[] = [];
